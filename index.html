@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notas de Valeria</title>
+    <!-- Configuración para App Móvil -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22Mis%20Notas%22,%22short_name%22:%22Notas%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22#ffffff%22,%22theme_color%22:%22#c3a6ff%22}">
+    
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f0f0f0;
+            overflow: hidden;
+        }
+
+        /* Pantalla de Bloqueo */
+        #lock-screen {
+            position: fixed;
+            z-index: 100;
+            width: 100%;
+            height: 100%;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .icon-placeholder { font-size: 80px; margin-bottom: 20px; }
+
+        input[type="password"] {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            outline: none;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* Contenedor de la App */
+        #app {
+            display: none;
+            width: 100%;
+            height: 100%;
+            transition: all 0.5s ease;
+        }
+
+        #border-container {
+            width: 100%;
+            height: 100%;
+            padding: 30px; /* Grosor del borde */
+            position: relative;
+        }
+
+        /* Estilos de Bordes Dinámicos */
+        .day-mode { background-color: #fdfd96; } /* Amarillo Pastel */
+        .night-mode { background-color: #c3a6ff; } /* Lila */
+
+        #dynamic-icon {
+            position: absolute;
+            top: 5px;
+            left: 10px;
+            font-size: 40px;
+            z-index: 50;
+        }
+
+        /* Hoja de Cuaderno */
+        .notebook-sheet {
+            width: 100%;
+            height: 100%;
+            background: #fff;
+            border-radius: 5px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: relative;
+            overflow-y: auto;
+            padding: 40px 20px;
+            /* Diseño Doble Línea */
+            background-image: 
+                linear-gradient(#e1e1e1 1px, transparent 1px), 
+                linear-gradient(#e1e1e1 1px, transparent 1px);
+            background-size: 100% 30px, 100% 32px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 1000px; /* Altura inicial grande para scroll infinito */
+            background: transparent;
+            border: none;
+            outline: none;
+            resize: none;
+            font-size: 18px;
+            line-height: 30px; /* Debe coincidir con el fondo */
+            color: #333;
+        }
+    </style>
+</head>
+<body onload="checkTime()">
+
+    <!-- BLOQUEO -->
+    <div id="lock-screen">
+        <div class="icon-placeholder">🖋️📓</div>
+        <h2>Ingresa tu contraseña</h2><br>
+        <input type="password" id="passInput" placeholder="Clave...">
+        <button onclick="unlock()">Abrir Cuaderno</button>
+    </div>
+
+    <!-- APP -->
+    <div id="app">
+        <div id="border-container">
+            <div id="dynamic-icon"></div>
+            <div class="notebook-sheet">
+                <textarea id="noteArea" placeholder="Escribe tu historia..."></textarea>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configura aquí tu contraseña
+        const CLAVE_CORRECTA = "1234"; 
+
+        function checkTime() {
+            const hour = new Date().getHours();
+            const container = document.getElementById('border-container');
+            const icon = document.getElementById('dynamic-icon');
+
+            // Día: 6 AM a 6 PM
+            if (hour >= 6 && hour < 18) {
+                container.className = 'day-mode';
+                icon.innerHTML = '☀️';
+            } else {
+                container.className = 'night-mode';
+                icon.innerHTML = '🌙';
+            }
+            
+            // Cargar nota guardada
+            const savedNote = localStorage.getItem('mi_nota_infinita');
+            if (savedNote) {
+                document.getElementById('noteArea').value = savedNote;
+            }
+        }
+
+        function unlock() {
+            const input = document.getElementById('passInput').value;
+            if (input === CLAVE_CORRECTA) {
+                document.getElementById('lock-screen').style.display = 'none';
+                document.getElementById('app').style.display = 'block';
+            } else {
+                alert("Contraseña incorrecta");
+            }
+        }
+
+        // Guardado automático mientras escribes
+        document.getElementById('noteArea').addEventListener('input', function() {
+            localStorage.setItem('mi_nota_infinita', this.value);
+            // Simular scroll infinito: si el texto llega al final, agrandar el área
+            if (this.scrollHeight > this.clientHeight) {
+                this.style.height = (this.scrollHeight + 500) + 'px';
+            }
+        });
+    </script>
+</body>
+  </html>
+  
